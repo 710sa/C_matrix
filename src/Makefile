@@ -1,6 +1,22 @@
 # ===== Компилятор и флаги =====
-CC = gcc
+CC = gcc-15
 CFLAGS = -std=c11 -Wall -Wextra -Werror -pedantic
+GCOV_TOOL = gcov-15
+
+####
+
+#CC = gcc
+#CFLAGS = -std=c11 -Wall -Wextra -Werror
+#UNAME_S := $(shell uname -s)
+#ifeq ($(UNAME_S), Darwin)
+#    CFLAGS += -Wno-gnu-zero-variadic-macro-arguments
+#else
+#    CFLAGS += -pedantic
+#endif
+
+#убрать две штуки --gcov-tool $(GCOV_TOOL) в gcov_report
+
+
 GCOV_FLAGS = -fprofile-arcs -ftest-coverage
 CHECK_LIBS = -lcheck -lm -lsubunit
 
@@ -23,7 +39,7 @@ endif
 # ===== Файлы библиотеки =====
 SRC = $(wildcard s21_*.c)
 OBJ = $(patsubst %.c, $(SRC_OBJ_DIR)/%.o, $(SRC))
-LIB_NAME = s21_decimal.a
+LIB_NAME = s21_matrix.a
 
 # ===== Тестовые файлы =====
 TEST_DIR = tests
@@ -32,13 +48,13 @@ TEST_OBJ = $(patsubst $(TEST_DIR)/%.c, $(TEST_OBJ_DIR)/%.o, $(TEST_SRC))
 TEST_BIN = test_app
 
 # ===== Цель: all (полная сборка, запуск и отчёт покрытия) =====
-all: s21_decimal.a
+all: s21_matrix.a
 
 # ===== Цель: полная пересборка без покрытия =====
 re: clean $(LIB_NAME) test_build
 
 # ===== Цель: сборка библиотеки без покрытия =====
-s21_decimal.a: $(OBJ)
+s21_matrix.a: $(OBJ)
 	ar rcs $(LIB_NAME) $(OBJ)
 	ranlib $(LIB_NAME)
 
@@ -58,8 +74,8 @@ coverage_build:
 # ===== Цель: генерация отчёта покрытия, зависит от сборки с покрытием и запуска тестов =====
 gcov_report: re coverage_build
 	./$(TEST_BIN)
-	lcov --capture --directory . --output-file $(COV_INFO) --rc branch_coverage=1
-	lcov --remove $(COV_INFO) '*/$(TEST_DIR)/*' --output-file $(COV_FILTERED) --rc branch_coverage=1
+	lcov --gcov-tool $(GCOV_TOOL) --capture --directory . --output-file $(COV_INFO) --rc branch_coverage=1
+	lcov --gcov-tool $(GCOV_TOOL) --remove $(COV_INFO) '*/$(TEST_DIR)/*' --output-file $(COV_FILTERED) --rc branch_coverage=1
 	genhtml $(COV_FILTERED) --output-directory $(COV_DIR) --rc branch_coverage=1
 
 # ===== Сборка тестового приложения =====
@@ -96,11 +112,11 @@ valgrind: test_build
 	CK_RUN_SUITE="$*" ./$(TEST_BIN)
 
 # ===== Компиляция объектных файлов библиотеки =====
-$(SRC_OBJ_DIR)/%.o: %.c s21_decimal.h | $(SRC_OBJ_DIR)
+$(SRC_OBJ_DIR)/%.o: %.c s21_matrix.h | $(SRC_OBJ_DIR)
 	$(CC) $(CFLAGS) -c $< -o $@
 
 # ===== Компиляция объектных файлов тестов =====
-$(TEST_OBJ_DIR)/%.o: $(TEST_DIR)/%.c s21_decimal.h | $(TEST_OBJ_DIR)
+$(TEST_OBJ_DIR)/%.o: $(TEST_DIR)/%.c s21_matrix.h | $(TEST_OBJ_DIR)
 	$(CC) $(CFLAGS) -I. -c $< -o $@
 
 # ===== Очистка =====

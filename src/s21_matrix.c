@@ -142,6 +142,65 @@ int s21_transpose(matrix_t *A, matrix_t *result){
     return res;
 }
 
+int do_zero_diag_matrix(matrix_t *A, double *result){
+    int isnzero = 1;
+    for(int i = 0; i < A->rows - 1 && isnzero != 0; i++){
+        if(A->matrix[i][i] == 0){
+            int index = 0;
+            isnzero = 0;
+            for(int j = i; j < A->rows; j++){
+                if(A->matrix[j][i] != 0){
+                    index = j;
+                    isnzero = 1;
+                    break;
+                }
+            }
+            if(isnzero == 0){
+                *result = 0;
+                continue;
+            }
+            else{
+                *result *= -1;
+                double* tmp = A->matrix[i];
+                A->matrix[i] = A->matrix[index];
+                A->matrix[index] = tmp;
+            }
+        }
+        for(int j = i + 1; j < A->rows; j++){
+            double number = A->matrix[j][i] / A->matrix[i][i];
+            for(int k = i; k < A->rows; k++){
+                A->matrix[j][k] = A->matrix[j][k] - A->matrix[i][k] * number;
+            }
+        }
+    }
+    return isnzero;
+}
+
+int s21_determinant(matrix_t *A, double *result){
+    int ret_res = OK;
+    *result = 1;
+    if(A == NULL){
+        ret_res = INCORRECT_MATRIX;
+    }
+
+    if(ret_res == OK){
+        if(A->rows == 1 && A->columns == 1){
+            *result = A->matrix[0][0];
+        }
+        else if(A->rows == A->columns){
+            int isnzero = do_zero_diag_matrix(A, result);
+            for(int i = 0; i < A->rows && isnzero != 0; i++){
+                *result *= A->matrix[i][i];
+            }
+        }
+        else{
+            ret_res = CALC_ERROR;
+        }
+    }
+    return ret_res;
+}
+
+
 
 
 void printf_matrix(matrix_t matrix){
@@ -153,33 +212,28 @@ void printf_matrix(matrix_t matrix){
     }
 }
 
-int main(){
-    matrix_t matrix1, matrix2, res;
-    s21_create_matrix(3, 2, &matrix1);
-    s21_create_matrix(2, 3, &matrix2);
-    matrix1.matrix[0][0] = 1;
-    matrix1.matrix[0][1] = 4;
+// int main(){
+//     matrix_t matrix2;
+//     double res = 0;
+//     s21_create_matrix(3, 3, &matrix2);
 
-    matrix1.matrix[1][0] = 2;
-    matrix1.matrix[1][1] = 5;
+//     matrix2.matrix[0][0] = 0;
+//     matrix2.matrix[0][1] = 2;
+//     matrix2.matrix[0][2] = 3;
 
-    matrix1.matrix[2][0] = 3;
-    matrix1.matrix[2][1] = 6;
+//     matrix2.matrix[1][0] = 4;
+//     matrix2.matrix[1][1] = 5;
+//     matrix2.matrix[1][2] = 6;
 
+//     matrix2.matrix[2][0] = 7;
+//     matrix2.matrix[2][1] = 8;
+//     matrix2.matrix[2][2] = 9;
 
-    matrix2.matrix[0][0] = 1;
-    matrix2.matrix[0][1] = -1;
-    matrix2.matrix[0][2] = 1;
-
-    matrix2.matrix[1][0] = 2;
-    matrix2.matrix[1][1] = 3;
-    matrix2.matrix[1][2] = 4;
-
-    printf_matrix(matrix1);
-    printf("\n");
-    printf_matrix(matrix2);
-    printf("\n");
-    s21_transpose(&matrix1, &res);
-    printf_matrix(res);
-    return 0;
-}
+//     printf_matrix(matrix2);
+//     printf("\n");
+//     s21_determinant(&matrix2, &res);
+//     printf_matrix(matrix2);
+//     printf("\n");
+//     printf("%f", res);
+//     return 0;
+// }
