@@ -200,6 +200,58 @@ int s21_determinant(matrix_t *A, double *result){
     return ret_res;
 }
 
+matrix_t func(int row, int col, matrix_t *A){
+    matrix_t new_matrix;
+    s21_create_matrix(row - 1, col - 1, &new_matrix);
+    int new_i = 0;
+    for(int i = 0; i < A->rows; i++){
+        if(i == row){
+            continue;
+        }
+        int new_j = 0;
+        for(int j = 0; j < A->columns; j++){
+            if(j == col){
+                continue;
+            }
+            new_matrix.matrix[new_i][new_j] = A->matrix[i][j];
+            new_j++;
+        }
+        new_i++;
+    }
+    return new_matrix;
+}
+
+int s21_calc_complements(matrix_t *A, matrix_t *result){
+    int ret_res = OK;
+    double determinant;
+    if(A == NULL){
+        ret_res = INCORRECT_MATRIX;
+    }
+    if(ret_res == OK){
+        if(A->rows == 1 && A->columns == 1){
+            result->columns = 1;
+            result->rows = 1;
+            result->matrix[0][0] = 1;
+        }
+        else if(A->rows == A->columns){
+            for(int i = 0; i < A->rows; i++){
+                for(int j = 0; j < A->columns; j++){
+                    int sign = -1;
+                    if(i + j % 2 == 0){
+                        sign = 1;
+                    }
+                    matrix_t matrix_tmp = func(i, j, A);
+                    s21_determinant(&matrix_tmp, &determinant);
+                    result->matrix[i][j] = sign * determinant;
+                }
+            }
+        }
+        else{
+            ret_res = CALC_ERROR;
+        }
+    }
+    return ret_res;
+}
 
 
 
