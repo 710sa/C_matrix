@@ -2,9 +2,9 @@
 #define S21_DECIMAL_H
 
 typedef struct matrix_struct {
-    double** matrix;
-    int rows;
-    int columns;
+  double **matrix;
+  int rows;
+  int columns;
 } matrix_t;
 
 int s21_create_matrix(int rows, int columns, matrix_t *result);
@@ -20,5 +20,7 @@ int do_zero_diag_matrix(matrix_t *A, double *result);
 int s21_determinant(matrix_t *A, double *result);
 
 int s21_calc_complements(matrix_t *A, matrix_t *result);
+matrix_t get_new_matrix(int row, int col, matrix_t *A);
+int s21_inverse_matrix(matrix_t *A, matrix_t *result);
 
 #endif

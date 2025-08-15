@@ -1,19 +1,11 @@
-# ===== Компилятор и флаги =====
-CC = gcc-15
+# ===== Компилятор и флаги для мака=====
+#CC = gcc-15
+#CFLAGS = -std=c11 -Wall -Wextra -Werror -pedantic
+#GCOV_TOOL = gcov-15
+
+# ===== Компилятор и флаги для линукса и вертера =====
+CC = gcc
 CFLAGS = -std=c11 -Wall -Wextra -Werror -pedantic
-GCOV_TOOL = gcov-15
-
-####
-
-#CC = gcc
-#CFLAGS = -std=c11 -Wall -Wextra -Werror
-#UNAME_S := $(shell uname -s)
-#ifeq ($(UNAME_S), Darwin)
-#    CFLAGS += -Wno-gnu-zero-variadic-macro-arguments
-#else
-#    CFLAGS += -pedantic
-#endif
-
 #убрать две штуки --gcov-tool $(GCOV_TOOL) в gcov_report
 
 
