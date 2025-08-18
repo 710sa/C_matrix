@@ -1,14 +1,13 @@
-# ===== Компилятор и флаги для мака=====
-CC = gcc-15
+UNAME_S := $(shell uname -s)
+
+ifeq ($(UNAME_S), Darwin)
+    CC = gcc-15
+    GCOV_TOOL = gcov-15
+else
+    CC = gcc
+endif
+
 CFLAGS = -std=c11 -Wall -Wextra -Werror -pedantic
-GCOV_TOOL = gcov-15
-
-# ===== Компилятор и флаги для линукса и вертера =====
-#CC = gcc
-#CFLAGS = -std=c11 -Wall -Wextra -Werror -pedantic
-#убрать две штуки --gcov-tool $(GCOV_TOOL) в gcov_report
-
-
 GCOV_FLAGS = -fprofile-arcs -ftest-coverage
 CHECK_LIBS = -lcheck -lm -lsubunit
 
@@ -63,12 +62,12 @@ coverage_build:
 	$(MAKE) GCOV=1 $(LIB_NAME)
 	$(MAKE) GCOV=1 test_build
 
-# ===== Цель: генерация отчёта покрытия, зависит от сборки с покрытием и запуска тестов =====
 gcov_report: re coverage_build
 	./$(TEST_BIN)
-	lcov --gcov-tool $(GCOV_TOOL) --capture --directory . --output-file $(COV_INFO) --rc branch_coverage=1
-	lcov --gcov-tool $(GCOV_TOOL) --remove $(COV_INFO) '*/$(TEST_DIR)/*' --output-file $(COV_FILTERED) --rc branch_coverage=1
+	lcov $(if $(GCOV_TOOL),--gcov-tool $(GCOV_TOOL)) --capture --directory . --output-file $(COV_INFO) --rc branch_coverage=1
+	lcov $(if $(GCOV_TOOL),--gcov-tool $(GCOV_TOOL)) --remove $(COV_INFO) '*/$(TEST_DIR)/*' --output-file $(COV_FILTERED) --rc branch_coverage=1
 	genhtml $(COV_FILTERED) --output-directory $(COV_DIR) --rc branch_coverage=1
+
 
 # ===== Сборка тестового приложения =====
 $(TEST_BIN): $(TEST_OBJ) $(LIB_NAME)
@@ -97,6 +96,7 @@ cppcheck:
 valgrind: test_build
 	CK_FORK=no valgrind --tool=memcheck --leak-check=yes ./$(TEST_BIN)
 
+# ===== Цель: проверка на утечки памяти с помощью leaks =====
 leaks: test_build
 	CK_FORK=no leaks -atExit -- ./$(TEST_BIN)
 
