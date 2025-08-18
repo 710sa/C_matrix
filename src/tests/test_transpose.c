@@ -1,4 +1,6 @@
 #include <check.h>
+
+#include "../s21_helpers.h"
 #include "../s21_matrix.h"
 
 START_TEST(test_s21_transpose_valid) {
@@ -33,6 +35,16 @@ START_TEST(test_s21_transpose_null_pointers) {
 }
 END_TEST
 
+START_TEST(test_s21_transpose_null_matrix) {
+  matrix_t mat, result;
+  mat.rows = 0;
+  mat.columns = 0;
+  mat.matrix = NULL;
+
+  ck_assert_int_eq(s21_transpose(&mat, &result), INCORRECT_MATRIX);
+}
+END_TEST
+
 Suite *s21_transpose_suite(void) {
   Suite *s;
   TCase *tc_core;
@@ -42,6 +54,7 @@ Suite *s21_transpose_suite(void) {
 
   tcase_add_test(tc_core, test_s21_transpose_valid);
   tcase_add_test(tc_core, test_s21_transpose_null_pointers);
+  tcase_add_test(tc_core, test_s21_transpose_null_matrix);
   suite_add_tcase(s, tc_core);
 
   return s;

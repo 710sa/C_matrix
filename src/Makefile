@@ -97,6 +97,9 @@ cppcheck:
 valgrind: test_build
 	CK_FORK=no valgrind --tool=memcheck --leak-check=yes ./$(TEST_BIN)
 
+leaks: test_build
+	CK_FORK=no leaks -atExit -- ./$(TEST_BIN)
+
 %_suite: test_build
 	CK_RUN_SUITE="$*" valgrind --tool=memcheck --leak-check=yes ./$(TEST_BIN)
 

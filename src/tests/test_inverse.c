@@ -1,5 +1,6 @@
 #include <check.h>
 
+#include "../s21_helpers.h"
 #include "../s21_matrix.h"
 
 START_TEST(test_s21_inverse_matrix_3x3) {
@@ -213,7 +214,7 @@ START_TEST(test_s21_inverse_matrix_near_singular) {
   A.matrix[0][0] = 1.0;
   A.matrix[0][1] = 2.0;
   A.matrix[1][0] = 2.0;
-  A.matrix[1][1] = 4.00001;  // Детерминант = 0.00001
+  A.matrix[1][1] = 4.00001;
 
   int status = s21_inverse_matrix(&A, &result);
 
@@ -262,12 +263,11 @@ START_TEST(test_s21_inverse_matrix_precision) {
   int status = s21_inverse_matrix(&A, &result);
   matrix_t check;
   s21_mult_matrix(&A, &result, &check);
-
   ck_assert_int_eq(status, OK);
-  // ck_assert_double_eq_tol(check.matrix[0][0], 1.0, 1e-6);
-  // ck_assert_double_eq_tol(check.matrix[0][1], 0.0, 1e-6);
-  // ck_assert_double_eq_tol(check.matrix[1][0], 0.0, 1e-6);
-  // ck_assert_double_eq_tol(check.matrix[1][1], 1.0, 1e-6);
+  ck_assert_double_eq_tol(check.matrix[0][0], 1.0, 1e-6);
+  ck_assert_double_eq_tol(check.matrix[0][1], 0.0, 1e-6);
+  ck_assert_double_eq_tol(check.matrix[1][0], 0.0, 1e-6);
+  ck_assert_double_eq_tol(check.matrix[1][1], 1.0, 1e-6);
 
   s21_remove_matrix(&A);
   s21_remove_matrix(&result);
@@ -293,6 +293,22 @@ START_TEST(test_s21_inverse_matrix_rectangular) {
 }
 END_TEST
 
+START_TEST(test_s21_inverse_null_matrix) {
+  matrix_t mat1, result;
+  mat1.rows = 0;
+  mat1.columns = 0;
+  mat1.matrix = NULL;
+
+  ck_assert_int_eq(s21_inverse_matrix(&mat1, &result), INCORRECT_MATRIX);
+}
+END_TEST
+
+START_TEST(test_s21_inverse_null_pointer) {
+  matrix_t mas;
+  ck_assert_int_eq(s21_inverse_matrix(&mas, NULL), INCORRECT_MATRIX);
+}
+END_TEST
+
 Suite *s21_inverse_matrix_suite(void) {
   Suite *s;
   TCase *tc_core;
@@ -314,6 +330,8 @@ Suite *s21_inverse_matrix_suite(void) {
   tcase_add_test(tc_core, test_s21_inverse_matrix_zero_row);
   tcase_add_test(tc_core, test_s21_inverse_matrix_precision);
   tcase_add_test(tc_core, test_s21_inverse_matrix_rectangular);
+  tcase_add_test(tc_core, test_s21_inverse_null_matrix);
+  tcase_add_test(tc_core, test_s21_inverse_null_pointer);
 
   suite_add_tcase(s, tc_core);
 

@@ -1,13 +1,6 @@
 #ifndef S21_DECIMAL_H
 #define S21_DECIMAL_H
 
-#define OK 0
-#define INCORRECT_MATRIX 1
-#define CALC_ERROR 2
-#define SUCCESS 1
-#define FAILURE 0
-#define EPS 1e-6
-
 typedef struct matrix_struct {
   double **matrix;
   int rows;
@@ -22,12 +15,8 @@ int s21_sub_matrix(matrix_t *A, matrix_t *B, matrix_t *result);
 int s21_mult_number(matrix_t *A, double number, matrix_t *result);
 int s21_mult_matrix(matrix_t *A, matrix_t *B, matrix_t *result);
 int s21_transpose(matrix_t *A, matrix_t *result);
-
-int do_zero_diag_matrix(matrix_t *A, double *result);
 int s21_determinant(matrix_t *A, double *result);
-
 int s21_calc_complements(matrix_t *A, matrix_t *result);
-matrix_t get_new_matrix(int row, int col, matrix_t *A);
 int s21_inverse_matrix(matrix_t *A, matrix_t *result);
 
 #endif

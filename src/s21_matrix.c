@@ -1,7 +1,6 @@
 #include "s21_matrix.h"
 
-#include <stdlib.h>
-#include <math.h>
+#include "s21_helpers.h"
 
 int s21_create_matrix(int rows, int columns, matrix_t *result) {
   if (rows <= 0 || columns <= 0 || result == NULL) {
@@ -66,7 +65,7 @@ int s21_sum_matrix(matrix_t *A, matrix_t *B, matrix_t *result) {
       B->matrix == NULL) {
     res = INCORRECT_MATRIX;
   } else if (A->columns == B->columns && A->rows == B->rows) {
-    s21_create_matrix(A->rows, A->columns, result);  //
+    s21_create_matrix(A->rows, A->columns, result);
     for (int i = 0; i < result->rows; i++) {
       for (int j = 0; j < result->columns; j++) {
         result->matrix[i][j] = A->matrix[i][j] + B->matrix[i][j];
@@ -84,7 +83,7 @@ int s21_sub_matrix(matrix_t *A, matrix_t *B, matrix_t *result) {
       B->matrix == NULL) {
     res = INCORRECT_MATRIX;
   } else if (A->columns == B->columns && A->rows == B->rows) {
-    s21_create_matrix(A->rows, A->columns, result);  //
+    s21_create_matrix(A->rows, A->columns, result);
     for (int i = 0; i < result->rows; i++) {
       for (int j = 0; j < result->columns; j++) {
         result->matrix[i][j] = A->matrix[i][j] - B->matrix[i][j];
@@ -101,7 +100,7 @@ int s21_mult_number(matrix_t *A, double number, matrix_t *result) {
   if (A == NULL || result == NULL || A->matrix == NULL) {
     res = INCORRECT_MATRIX;
   } else {
-    s21_create_matrix(A->rows, A->columns, result);  //
+    s21_create_matrix(A->rows, A->columns, result);
     for (int i = 0; i < A->rows; i++) {
       for (int j = 0; j < A->columns; j++) {
         result->matrix[i][j] = A->matrix[i][j] * number;
@@ -109,14 +108,6 @@ int s21_mult_number(matrix_t *A, double number, matrix_t *result) {
     }
   }
   return res;
-}
-
-int sum_for_mul(matrix_t *A, matrix_t *B, int i, int j) {
-  int sum = 0;
-  for (int k = 0; k < B->rows; k++) {
-    sum += A->matrix[i][k] * B->matrix[k][j];
-  }
-  return sum;
 }
 
 int s21_mult_matrix(matrix_t *A, matrix_t *B, matrix_t *result) {
@@ -152,39 +143,6 @@ int s21_transpose(matrix_t *A, matrix_t *result) {
   return res;
 }
 
-int do_zero_diag_matrix(matrix_t *A, double *result) {
-  int isnzero = 1;
-  for (int i = 0; i < A->rows - 1 && isnzero != 0; i++) {
-    if (A->matrix[i][i] == 0) {
-      int index = 0;
-      isnzero = 0;
-      for (int j = i; j < A->rows; j++) {
-        if (A->matrix[j][i] != 0) {
-          index = j;
-          isnzero = 1;
-          break;
-        }
-      }
-      if (isnzero == 0) {
-        *result = 0;
-        continue;
-      } else {
-        *result *= -1;
-        double *tmp = A->matrix[i];
-        A->matrix[i] = A->matrix[index];
-        A->matrix[index] = tmp;
-      }
-    }
-    for (int j = i + 1; j < A->rows; j++) {
-      double number = A->matrix[j][i] / A->matrix[i][i];
-      for (int k = i; k < A->rows; k++) {
-        A->matrix[j][k] = A->matrix[j][k] - A->matrix[i][k] * number;
-      }
-    }
-  }
-  return isnzero;
-}
-
 int s21_determinant(matrix_t *A, double *result) {
   int ret_res = OK;
   *result = 1;
@@ -211,27 +169,6 @@ int s21_determinant(matrix_t *A, double *result) {
     }
   }
   return ret_res;
-}
-
-matrix_t get_new_matrix(int row, int col, matrix_t *A) {
-  matrix_t new_matrix;
-  s21_create_matrix(A->rows - 1, A->columns - 1, &new_matrix);
-  int new_i = 0;
-  for (int i = 0; i < A->rows; i++) {
-    if (i == row) {
-      continue;
-    }
-    int new_j = 0;
-    for (int j = 0; j < A->columns; j++) {
-      if (j == col) {
-        continue;
-      }
-      new_matrix.matrix[new_i][new_j] = A->matrix[i][j];
-      new_j++;
-    }
-    new_i++;
-  }
-  return new_matrix;
 }
 
 int s21_calc_complements(matrix_t *A, matrix_t *result) {
@@ -270,8 +207,7 @@ int s21_inverse_matrix(matrix_t *A, matrix_t *result) {
   double determinant = 0;
   if (A == NULL || result == NULL || A->matrix == NULL) {
     ret_res = INCORRECT_MATRIX;
-  }
-  else {
+  } else {
     int error = s21_determinant(A, &determinant);
     if (error == 0 && determinant != 0) {
       matrix_t matrix_calc, transpose;

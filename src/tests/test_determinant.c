@@ -1,4 +1,6 @@
 #include <check.h>
+
+#include "../s21_helpers.h"
 #include "../s21_matrix.h"
 
 START_TEST(test_s21_determinant_2x2) {
@@ -146,6 +148,29 @@ START_TEST(test_s21_determinant_singular_with_zero_in_U) {
 }
 END_TEST
 
+START_TEST(test_s21_determinant_not_square) {
+  matrix_t mat;
+  double result;
+  s21_create_matrix(1, 2, &mat);
+
+  ck_assert_int_eq(s21_determinant(&mat, &result), CALC_ERROR);
+
+  s21_remove_matrix(&mat);
+}
+END_TEST
+
+START_TEST(test_s21_determinant_null_matrix) {
+  matrix_t mat;
+  mat.rows = 0;
+  mat.columns = 0;
+  mat.matrix = NULL;
+
+  double result;
+
+  ck_assert_int_eq(s21_determinant(&mat, &result), INCORRECT_MATRIX);
+}
+END_TEST
+
 Suite *s21_determinant_suite(void) {
   Suite *s;
   TCase *tc_core;
@@ -161,6 +186,8 @@ Suite *s21_determinant_suite(void) {
   tcase_add_test(tc_core, test_s21_determinant_1x1);
   tcase_add_test(tc_core, test_s21_determinant_small_diagonal);
   tcase_add_test(tc_core, test_s21_determinant_singular_with_zero_in_U);
+  tcase_add_test(tc_core, test_s21_determinant_not_square);
+  tcase_add_test(tc_core, test_s21_determinant_null_matrix);
 
   suite_add_tcase(s, tc_core);
 

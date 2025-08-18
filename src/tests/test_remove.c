@@ -1,4 +1,6 @@
 #include <check.h>
+
+#include "../s21_helpers.h"
 #include "../s21_matrix.h"
 
 START_TEST(test_s21_remove_matrix_valid) {

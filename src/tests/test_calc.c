@@ -1,5 +1,6 @@
 #include <check.h>
 
+#include "../s21_helpers.h"
 #include "../s21_matrix.h"
 
 // Тест на вычисление алгебраических дополнений для матрицы 1x1
@@ -17,6 +18,17 @@ START_TEST(test_s21_calc_complements_valid_1x1) {
   s21_remove_matrix(&mat);
   s21_remove_matrix(&result);
   s21_remove_matrix(&expected);
+}
+END_TEST
+
+START_TEST(test_s21_calc_complements_valid_1x12) {
+  matrix_t mat, result;
+  s21_create_matrix(1, 2, &mat);
+
+  ck_assert_int_eq(s21_calc_complements(&mat, &result), CALC_ERROR);
+
+  s21_remove_matrix(&mat);
+  s21_remove_matrix(&result);
 }
 END_TEST
 
@@ -67,6 +79,7 @@ START_TEST(test_s21_calc_complements_non_square) {
   s21_create_matrix(2, 3, &mat);
   ck_assert_int_eq(s21_calc_complements(&mat, &result), CALC_ERROR);
   s21_remove_matrix(&mat);
+  s21_remove_matrix(&result);
 }
 END_TEST
 
@@ -118,6 +131,7 @@ Suite *s21_calc_complements_suite(void) {
   tc_core = tcase_create("Core");
 
   tcase_add_test(tc_core, test_s21_calc_complements_valid_1x1);
+  tcase_add_test(tc_core, test_s21_calc_complements_valid_1x12);
   tcase_add_test(tc_core, test_s21_calc_complements_valid_3x3);
   tcase_add_test(tc_core, test_s21_calc_complements_valid_2x2);
   tcase_add_test(tc_core, test_s21_calc_complements_null_pointer);

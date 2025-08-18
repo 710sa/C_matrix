@@ -1,4 +1,6 @@
 #include <check.h>
+
+#include "../s21_helpers.h"
 #include "../s21_matrix.h"
 
 START_TEST(test_create_matrix_success) {
@@ -41,7 +43,6 @@ START_TEST(test_create_matrix_null_pointer) {
   ck_assert_int_eq(result, INCORRECT_MATRIX);
 }
 END_TEST
-
 
 Suite *s21_create_matrix_suite(void) {
   Suite *s;
