@@ -1,11 +1,11 @@
 # ===== Компилятор и флаги для мака=====
-#CC = gcc-15
-#CFLAGS = -std=c11 -Wall -Wextra -Werror -pedantic
-#GCOV_TOOL = gcov-15
+CC = gcc-15
+CFLAGS = -std=c11 -Wall -Wextra -Werror -pedantic
+GCOV_TOOL = gcov-15
 
 # ===== Компилятор и флаги для линукса и вертера =====
-CC = gcc
-CFLAGS = -std=c11 -Wall -Wextra -Werror -pedantic
+#CC = gcc
+#CFLAGS = -std=c11 -Wall -Wextra -Werror -pedantic
 #убрать две штуки --gcov-tool $(GCOV_TOOL) в gcov_report
 
 

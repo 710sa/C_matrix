@@ -1,16 +1,7 @@
 #include "s21_matrix.h"
 
-#include <stdio.h>
 #include <stdlib.h>
-
-#define OK 0
-#define INCORRECT_MATRIX 1
-#define CALC_ERROR 2
-#define SUCCESS 1
-#define FAILURE 0
-
 #include <math.h>
-#define EPS 1e-6
 
 int s21_create_matrix(int rows, int columns, matrix_t *result) {
   if (rows <= 0 || columns <= 0 || result == NULL) {
@@ -55,8 +46,7 @@ int s21_eq_matrix(matrix_t *A, matrix_t *B) {
   int result = SUCCESS;
   if (A == NULL || B == NULL || A->matrix == NULL || B->matrix == NULL) {
     result = FAILURE;
-  } else if (A->columns == B->columns && A->rows == B->rows &&
-             result == SUCCESS) {
+  } else if (A->columns == B->columns && A->rows == B->rows) {
     for (int i = 0; i < A->rows; i++) {
       for (int j = 0; j < A->columns; j++) {
         if (fabs(A->matrix[i][j] - B->matrix[i][j]) > EPS) {
@@ -75,7 +65,7 @@ int s21_sum_matrix(matrix_t *A, matrix_t *B, matrix_t *result) {
   if (A == NULL || B == NULL || result == NULL || A->matrix == NULL ||
       B->matrix == NULL) {
     res = INCORRECT_MATRIX;
-  } else if (A->columns == B->columns && A->rows == B->rows && res == OK) {
+  } else if (A->columns == B->columns && A->rows == B->rows) {
     s21_create_matrix(A->rows, A->columns, result);  //
     for (int i = 0; i < result->rows; i++) {
       for (int j = 0; j < result->columns; j++) {
@@ -93,7 +83,7 @@ int s21_sub_matrix(matrix_t *A, matrix_t *B, matrix_t *result) {
   if (A == NULL || B == NULL || result == NULL || A->matrix == NULL ||
       B->matrix == NULL) {
     res = INCORRECT_MATRIX;
-  } else if (A->columns == B->columns && A->rows == B->rows && res == OK) {
+  } else if (A->columns == B->columns && A->rows == B->rows) {
     s21_create_matrix(A->rows, A->columns, result);  //
     for (int i = 0; i < result->rows; i++) {
       for (int j = 0; j < result->columns; j++) {
@@ -134,7 +124,7 @@ int s21_mult_matrix(matrix_t *A, matrix_t *B, matrix_t *result) {
   if (A == NULL || B == NULL || result == NULL || A->matrix == NULL ||
       B->matrix == NULL) {
     res = INCORRECT_MATRIX;
-  } else if (A->columns == B->rows && res == OK) {
+  } else if (A->columns == B->rows) {
     s21_create_matrix(A->rows, B->columns, result);
     for (int i = 0; i < result->rows; i++) {
       for (int j = 0; j < result->columns; j++) {
@@ -152,7 +142,7 @@ int s21_transpose(matrix_t *A, matrix_t *result) {
   if (A == NULL || result == NULL || A->matrix == NULL) {
     res = INCORRECT_MATRIX;
   } else {
-    s21_create_matrix(A->columns, A->rows, result);  //
+    s21_create_matrix(A->columns, A->rows, result);
     for (int i = 0; i < A->rows; i++) {
       for (int j = 0; j < A->columns; j++) {
         result->matrix[j][i] = A->matrix[i][j];
@@ -200,7 +190,7 @@ int s21_determinant(matrix_t *A, double *result) {
   *result = 1;
   if (A == NULL || A->matrix == NULL) {
     ret_res = INCORRECT_MATRIX;
-  } else if (ret_res == OK) {
+  } else {
     if (A->rows == 1 && A->columns == 1) {
       *result = A->matrix[0][0];
     } else if (A->rows == A->columns) {
@@ -249,8 +239,8 @@ int s21_calc_complements(matrix_t *A, matrix_t *result) {
   double determinant = 0;
   if (A == NULL || result == NULL || A->matrix == NULL) {
     ret_res = INCORRECT_MATRIX;
-  } else if (ret_res == OK) {
-    s21_create_matrix(A->rows, A->columns, result);  //
+  } else {
+    s21_create_matrix(A->rows, A->columns, result);
     if (A->rows == 1 && A->columns == 1) {
       result->columns = 1;
       result->rows = 1;
@@ -281,7 +271,7 @@ int s21_inverse_matrix(matrix_t *A, matrix_t *result) {
   if (A == NULL || result == NULL || A->matrix == NULL) {
     ret_res = INCORRECT_MATRIX;
   }
-  if (ret_res == OK) {
+  else {
     int error = s21_determinant(A, &determinant);
     if (error == 0 && determinant != 0) {
       matrix_t matrix_calc, transpose;
@@ -296,39 +286,3 @@ int s21_inverse_matrix(matrix_t *A, matrix_t *result) {
   }
   return ret_res;
 }
-
-void printf_matrix(matrix_t matrix) {
-  for (int i = 0; i < matrix.rows; i++) {
-    for (int j = 0; j < matrix.columns; j++) {
-      printf("%f ", matrix.matrix[i][j]);
-    }
-    printf("\n");
-  }
-}
-
-// int main(){
-//     matrix_t matrix2, matrix3;
-//     int res = 0;
-//     s21_create_matrix(3, 3, &matrix2);
-//     s21_create_matrix(3, 3, &matrix3);
-
-//     matrix2.matrix[0][0] = 1;
-//     matrix2.matrix[0][1] = 2;
-//     matrix2.matrix[0][2] = 3;
-
-//     matrix2.matrix[1][0] = 0;
-//     matrix2.matrix[1][1] = 4;
-//     matrix2.matrix[1][2] = 2;
-
-//     matrix2.matrix[2][0] = 5;
-//     matrix2.matrix[2][1] = 2;
-//     matrix2.matrix[2][2] = 1;
-
-//     printf_matrix(matrix2);
-//     printf("\n");
-//     res = s21_calc_complements(&matrix2, &matrix3);
-//     printf_matrix(matrix3);
-//     printf("\n");
-//     printf("%d", res);
-//     return 0;
-// }

@@ -1,6 +1,13 @@
 #ifndef S21_DECIMAL_H
 #define S21_DECIMAL_H
 
+#define OK 0
+#define INCORRECT_MATRIX 1
+#define CALC_ERROR 2
+#define SUCCESS 1
+#define FAILURE 0
+#define EPS 1e-6
+
 typedef struct matrix_struct {
   double **matrix;
   int rows;
