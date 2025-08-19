@@ -65,8 +65,8 @@ int s21_sum_matrix(matrix_t *A, matrix_t *B, matrix_t *result) {
   if (!is_valid_matrix(A) || !is_valid_matrix(B) || result == NULL) {
     res = INCORRECT_MATRIX;
   } else if (A->columns == B->columns && A->rows == B->rows) {
-    s21_create_matrix(A->rows, A->columns, result);
-    for (int i = 0; i < result->rows; i++) {
+    res = s21_create_matrix(A->rows, A->columns, result);
+    for (int i = 0; i < result->rows && res == OK; i++) {
       for (int j = 0; j < result->columns; j++) {
         result->matrix[i][j] = A->matrix[i][j] + B->matrix[i][j];
       }
@@ -82,8 +82,8 @@ int s21_sub_matrix(matrix_t *A, matrix_t *B, matrix_t *result) {
   if (!is_valid_matrix(A) || !is_valid_matrix(B) || result == NULL) {
     res = INCORRECT_MATRIX;
   } else if (A->columns == B->columns && A->rows == B->rows) {
-    s21_create_matrix(A->rows, A->columns, result);
-    for (int i = 0; i < result->rows; i++) {
+    res = s21_create_matrix(A->rows, A->columns, result);
+    for (int i = 0; i < result->rows && res == OK; i++) {
       for (int j = 0; j < result->columns; j++) {
         result->matrix[i][j] = A->matrix[i][j] - B->matrix[i][j];
       }
@@ -99,8 +99,8 @@ int s21_mult_number(matrix_t *A, double number, matrix_t *result) {
   if (!is_valid_matrix(A) || result == NULL) {
     res = INCORRECT_MATRIX;
   } else {
-    s21_create_matrix(A->rows, A->columns, result);
-    for (int i = 0; i < A->rows; i++) {
+    res = s21_create_matrix(A->rows, A->columns, result);
+    for (int i = 0; i < A->rows && res == OK; i++) {
       for (int j = 0; j < A->columns; j++) {
         result->matrix[i][j] = A->matrix[i][j] * number;
       }
@@ -114,8 +114,8 @@ int s21_mult_matrix(matrix_t *A, matrix_t *B, matrix_t *result) {
   if (!is_valid_matrix(A) || !is_valid_matrix(B) || result == NULL) {
     res = INCORRECT_MATRIX;
   } else if (A->columns == B->rows) {
-    s21_create_matrix(A->rows, B->columns, result);
-    for (int i = 0; i < result->rows; i++) {
+    res = s21_create_matrix(A->rows, B->columns, result);
+    for (int i = 0; i < result->rows && res == OK; i++) {
       for (int j = 0; j < result->columns; j++) {
         result->matrix[i][j] = sum_for_mul(A, B, i, j);
       }
@@ -131,8 +131,8 @@ int s21_transpose(matrix_t *A, matrix_t *result) {
   if (!is_valid_matrix(A) || result == NULL) {
     res = INCORRECT_MATRIX;
   } else {
-    s21_create_matrix(A->columns, A->rows, result);
-    for (int i = 0; i < A->rows; i++) {
+    res = s21_create_matrix(A->columns, A->rows, result);
+    for (int i = 0; i < A->rows && res == OK; i++) {
       for (int j = 0; j < A->columns; j++) {
         result->matrix[j][i] = A->matrix[i][j];
       }
@@ -151,17 +151,19 @@ int s21_determinant(matrix_t *A, double *result) {
       *result = A->matrix[0][0];
     } else if (A->rows == A->columns) {
       matrix_t tmp;
-      s21_create_matrix(A->rows, A->columns, &tmp);
-      for (int i = 0; i < A->rows; i++) {
+      ret_res = s21_create_matrix(A->rows, A->columns, &tmp);
+      for (int i = 0; i < A->rows && ret_res == OK; i++) {
         for (int j = 0; j < A->columns; j++) {
           tmp.matrix[i][j] = A->matrix[i][j];
         }
       }
-      int isnzero = do_zero_diag_matrix(&tmp, result);
-      for (int i = 0; i < tmp.rows && isnzero != 0; i++) {
-        *result *= tmp.matrix[i][i];
+      if (ret_res == OK) {
+        int isnzero = do_zero_diag_matrix(&tmp, result);
+        for (int i = 0; i < tmp.rows && isnzero != 0; i++) {
+          *result *= tmp.matrix[i][i];
+        }
+        s21_remove_matrix(&tmp);
       }
-      s21_remove_matrix(&tmp);
     } else {
       ret_res = CALC_ERROR;
     }
@@ -175,12 +177,12 @@ int s21_calc_complements(matrix_t *A, matrix_t *result) {
   if (!is_valid_matrix(A) || result == NULL) {
     ret_res = INCORRECT_MATRIX;
   } else {
-    s21_create_matrix(A->rows, A->columns, result);
-    if (A->rows == 1 && A->columns == 1) {
+    ret_res = s21_create_matrix(A->rows, A->columns, result);
+    if (A->rows == 1 && A->columns == 1 && ret_res == OK) {
       result->columns = 1;
       result->rows = 1;
       result->matrix[0][0] = 1;
-    } else if (A->rows == A->columns) {
+    } else if (A->rows == A->columns && ret_res == OK) {
       for (int i = 0; i < result->rows; i++) {
         for (int j = 0; j < result->columns; j++) {
           int sign = -1;
@@ -188,7 +190,7 @@ int s21_calc_complements(matrix_t *A, matrix_t *result) {
             sign = 1;
           }
           matrix_t matrix_tmp = get_new_matrix(i, j, A);
-          s21_determinant(&matrix_tmp, &determinant);
+          ret_res = s21_determinant(&matrix_tmp, &determinant);
           result->matrix[i][j] = sign * determinant;
           s21_remove_matrix(&matrix_tmp);
         }
@@ -206,8 +208,8 @@ int s21_inverse_matrix(matrix_t *A, matrix_t *result) {
   if (!is_valid_matrix(A) || result == NULL) {
     ret_res = INCORRECT_MATRIX;
   } else {
-    int error = s21_determinant(A, &determinant);
-    if (error == 0 && determinant != 0) {
+    ret_res = s21_determinant(A, &determinant);
+    if (ret_res == OK && determinant != 0) {
       matrix_t matrix_calc, transpose;
       s21_calc_complements(A, &matrix_calc);
       s21_transpose(&matrix_calc, &transpose);

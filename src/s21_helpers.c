@@ -1,7 +1,7 @@
 #include "s21_helpers.h"
 
 int is_valid_matrix(const matrix_t *A) {
-  return (A != NULL && A->matrix != NULL);
+  return (A != NULL && A->matrix != NULL && A->columns > 0 && A->rows > 0);
 }
 
 double sum_for_mul(matrix_t *A, matrix_t *B, int i, int j) {
@@ -47,9 +47,9 @@ int do_zero_diag_matrix(matrix_t *A, double *result) {
 
 matrix_t get_new_matrix(int row, int col, matrix_t *A) {
   matrix_t new_matrix;
-  s21_create_matrix(A->rows - 1, A->columns - 1, &new_matrix);
+  int res = s21_create_matrix(A->rows - 1, A->columns - 1, &new_matrix);
   int new_i = 0;
-  for (int i = 0; i < A->rows; i++) {
+  for (int i = 0; i < A->rows && res == OK; i++) {
     if (i == row) {
       continue;
     }
