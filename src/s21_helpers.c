@@ -1,5 +1,9 @@
 #include "s21_helpers.h"
 
+int is_valid_matrix(const matrix_t *A) {
+  return (A != NULL && A->matrix != NULL);
+}
+
 double sum_for_mul(matrix_t *A, matrix_t *B, int i, int j) {
   double sum = 0;
   for (int k = 0; k < B->rows; k++) {
